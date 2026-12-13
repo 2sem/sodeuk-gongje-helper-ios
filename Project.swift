@@ -119,7 +119,7 @@ let project = Project(
         .scheme(
             name: "UnitTests",
             shared: true,
-            buildAction: .buildAction(targets: ["DomainTests", "DataTests"]),
+            buildAction: .buildAction(targets: ["TaxGongjeHelper", "DomainTests", "DataTests"]),
             testAction: .targets(["DomainTests", "DataTests"])
         ),
     ]

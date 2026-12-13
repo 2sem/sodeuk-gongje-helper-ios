@@ -78,12 +78,3 @@ jobs:
               CODE_SIGNING_ALLOWED=NO
           }
           run_tests || { echo "::warning::Retrying tests once"; run_tests; }
-      - name: Build app
-        run: |
-          tuist xcodebuild build \
-            -workspace TaxGongjeHelper.xcworkspace \
-            -scheme TaxGongjeHelper \
-            -destination 'generic/platform=iOS Simulator' \
-            -derivedDataPath DerivedData \
-            COMPILER_INDEX_STORE_ENABLE=NO \
-            CODE_SIGNING_ALLOWED=NO
