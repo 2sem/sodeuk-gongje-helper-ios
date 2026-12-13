@@ -18,7 +18,7 @@ struct EditScreen: View {
                 case .donation: DonationForm()
                 }
             }
-            .scrollDismissesKeyboard(.interactively)
+            .scrollDismissesKeyboard(.immediately)
         }
         .navigationTitle(section.title)
         .navigationBarTitleDisplayMode(.inline)
@@ -228,6 +228,7 @@ struct ChildEditor: View {
                     Text("수업료·급식비·방과후·교복(1인 50만원)·체험학습(30만원)이 포함돼요. 2026년부터 만 9세 미만 또는 초2 이하 자녀의 예체능 학원·체육시설 수강료도 공제되고, 대학생 자녀에게 소득이 있어도 등록금 공제가 돼요. 한도: 취학 전·초중고 300만원, 대학생 900만원.")
                 }
             }
+            .scrollDismissesKeyboard(.immediately)
             .navigationTitle(child.name.isEmpty ? "자녀" : child.name)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -257,6 +258,7 @@ struct DependentEditor: View {
                 Stepper("만 \(dependent.age)세", value: $dependent.age, in: 0...110)
                 Toggle("장애인 (중증환자 포함)", isOn: $dependent.isDisabled)
             }
+            .scrollDismissesKeyboard(.immediately)
             .navigationTitle("부양가족")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

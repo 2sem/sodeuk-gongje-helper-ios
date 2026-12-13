@@ -71,6 +71,7 @@ struct CoupleSplitSheet: View {
                     }
                 }
             }
+            .scrollDismissesKeyboard(.immediately)
             .navigationTitle("맞벌이 공제 나누기")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

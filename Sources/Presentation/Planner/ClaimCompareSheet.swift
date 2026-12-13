@@ -106,6 +106,7 @@ struct ClaimCompareSheet: View {
                     }
                 }
             }
+            .scrollDismissesKeyboard(.immediately)
             .navigationTitle("누가 공제받을까?")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

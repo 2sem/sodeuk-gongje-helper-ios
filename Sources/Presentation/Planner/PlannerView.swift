@@ -35,7 +35,7 @@ struct PlannerView: View {
                 .padding(.horizontal, 16)
                 .padding(.bottom, 32)
             }
-            .scrollDismissesKeyboard(.interactively)
+            .scrollDismissesKeyboard(.immediately)
             .background(Color(.systemGroupedBackground))
             .task(id: model.hasCompletedOnboarding) {
                 guard model.hasCompletedOnboarding, model.profile.salary == 0 else { return }

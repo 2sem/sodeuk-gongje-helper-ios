@@ -128,6 +128,7 @@ struct HomeView: View {
                 .padding(.horizontal, 16)
                 .padding(.bottom, 32)
             }
+            .scrollDismissesKeyboard(.immediately)
             .background(Color(.systemGroupedBackground))
             .navigationTitle("소득공제도우미")
             .toolbar {
