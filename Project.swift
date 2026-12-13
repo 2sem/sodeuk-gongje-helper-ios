@@ -86,6 +86,8 @@ let project = Project(
                 .target(name: "Data"),
                 .target(name: "Domain"),
                 .target(name: "Ads"),
+                .external(name: "FirebaseCrashlytics"),
+                .external(name: "FirebaseAnalytics"),
             ],
             settings: .settings(base: baseSettings.merging(["OTHER_LDFLAGS": "$(inherited) -ObjC"]) { $1 })
         ),
