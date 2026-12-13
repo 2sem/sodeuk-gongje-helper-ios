@@ -8,16 +8,18 @@
 - 연령 등급: 4+
 - 개인정보 처리방침 URL: https://sodeuk-gongje-helper.web.app/privacy (원문 `hosting/privacy.html`, `firebase deploy --only hosting`으로 배포)
 - 마케팅 URL: https://sodeuk-gongje-helper.web.app (AdMob이 이 도메인의 `/app-ads.txt`를 확인해요. 원문 `hosting/app-ads.txt`)
-- 앱 개인정보 (App Privacy): Google AdMob 때문에 "데이터 수집함"으로 답해요 (아래 표). 입력한 급여·가족 정보는 기기에만 있어요.
+- 앱 개인정보 (App Privacy): Google AdMob과 Firebase(Analytics·Crashlytics) 때문에 "데이터 수집함"으로 답해요 (아래 표). 입력한 급여·가족 정보는 기기에만 있어요.
 - 추적 (ATT): 예. 허용 여부는 첫 실행 후 묻고, `NSUserTrackingUsageDescription`에 이유를 적었어요.
 
 | 데이터 유형 | 용도 | 사용자와 연결 | 추적 |
 |---|---|---|---|
-| 기기 ID (IDFA) | 제3자 광고 | 아니요 | 예 |
+| 기기 ID (IDFA, Firebase 앱 설치 ID) | 제3자 광고, 분석 | 아니요 | 예 |
 | 제품 상호작용 (광고 조회·클릭) | 제3자 광고, 분석 | 아니요 | 예 |
 | 광고 데이터 | 제3자 광고 | 아니요 | 예 |
 | 대략적 위치 (IP 기반) | 제3자 광고 | 아니요 | 예 |
-| 충돌·성능 데이터 | 앱 기능, 분석 | 아니요 | 아니요 |
+| 충돌 데이터 (Crashlytics) | 앱 기능, 분석 | 아니요 | 아니요 |
+| 기타 진단 데이터 (Crashlytics) | 앱 기능, 분석 | 아니요 | 아니요 |
+| 기타 사용 데이터 (Analytics: 화면·세션) | 분석 | 아니요 | 아니요 |
 
 ## 설명
 

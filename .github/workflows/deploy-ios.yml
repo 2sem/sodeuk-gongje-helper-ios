@@ -110,6 +110,13 @@ jobs:
             CURRENT_PROJECT_VERSION="$BUILD_NUMBER" \
             COMPILER_INDEX_STORE_ENABLE=NO
 
+      - name: Upload dSYMs to Crashlytics
+        continue-on-error: true
+        run: |
+          Tuist/.build/checkouts/firebase-ios-sdk/Crashlytics/upload-symbols \
+            -gsp Resources/App/GoogleService-Info.plist \
+            -p ios Output/Archive.xcarchive/dSYMs
+
       - name: Export IPA
         run: |
           xcodebuild -exportArchive \

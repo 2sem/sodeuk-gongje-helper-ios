@@ -1,6 +1,8 @@
 import Ads
 import Data
 import Domain
+import FirebaseCore
+import FirebaseCrashlytics
 import Presentation
 import SwiftUI
 
@@ -10,6 +12,18 @@ struct TaxGongjeHelperApp: App {
     @State private var ads = GoogleAdService()
     @State private var wasInBackground = false
     @Environment(\.scenePhase) private var scenePhase
+
+    init() {
+        Self.configureFirebase()
+    }
+
+    private static func configureFirebase() {
+        guard Bundle.main.path(forResource: "GoogleService-Info", ofType: "plist") != nil else { return }
+        FirebaseApp.configure()
+        #if DEBUG
+        Crashlytics.crashlytics().setCrashlyticsCollectionEnabled(false)
+        #endif
+    }
 
     var body: some Scene {
         WindowGroup {
