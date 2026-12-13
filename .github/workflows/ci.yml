@@ -51,8 +51,14 @@ jobs:
           key: dd-${{ runner.os }}-${{ hashFiles('Tuist/Package.resolved', 'Project.swift') }}-${{ github.sha }}
           restore-keys: |
             dd-${{ runner.os }}-${{ hashFiles('Tuist/Package.resolved', 'Project.swift') }}-
-      - name: Install packages
-        run: tuist install
+      - name: Build app and tests
+        run: |
+          tuist install
+          tuist test UnitTests --build-only --no-selective-testing -- \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath DerivedData \
+            COMPILER_INDEX_STORE_ENABLE=NO \
+            CODE_SIGNING_ALLOWED=NO
       - name: Boot simulator
         run: |
           read -r SIM_ID SIM_OS SIM_NAME < <(python3 -c '
@@ -72,9 +78,7 @@ jobs:
       - name: Test
         run: |
           run_tests() {
-            tuist test UnitTests --no-selective-testing --device "$SIM_NAME" --os "$SIM_OS" -- \
-              -derivedDataPath DerivedData \
-              COMPILER_INDEX_STORE_ENABLE=NO \
-              CODE_SIGNING_ALLOWED=NO
+            tuist test UnitTests --without-building --no-selective-testing --device "$SIM_NAME" --os "$SIM_OS" -- \
+              -derivedDataPath DerivedData
           }
           run_tests || { echo "::warning::Retrying tests once"; run_tests; }
