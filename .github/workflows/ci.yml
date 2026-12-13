@@ -35,6 +35,22 @@ jobs:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
+      - name: Start simulator boot
+        run: |
+          read -r SIM_ID SIM_OS SIM_NAME < <(python3 -c '
+          import json, subprocess, sys
+          def simctl(kind):
+              return json.loads(subprocess.check_output(["xcrun", "simctl", "list", kind, "available", "-j"]))[kind]
+          devices = simctl("devices")
+          runtimes = [r for r in simctl("runtimes") if r.get("platform") == "iOS"]
+          for r in sorted(runtimes, key=lambda r: [int(x) for x in r["version"].split(".")], reverse=True):
+              for d in devices.get(r["identifier"], []):
+                  if d["name"].startswith("iPhone"):
+                      print(d["udid"], r["version"], d["name"]); sys.exit()')
+          echo "SIM_NAME=$SIM_NAME" >> "$GITHUB_ENV"
+          echo "SIM_OS=$SIM_OS" >> "$GITHUB_ENV"
+          echo "SIM_ID=$SIM_ID" >> "$GITHUB_ENV"
+          nohup xcrun simctl boot "$SIM_ID" > /dev/null 2>&1 &
       - uses: jdx/mise-action@v5
       - name: Cache Swift packages
         uses: actions/cache@v6
@@ -64,22 +80,8 @@ jobs:
             -derivedDataPath DerivedData \
             COMPILER_INDEX_STORE_ENABLE=NO \
             CODE_SIGNING_ALLOWED=NO
-      - name: Boot simulator
-        run: |
-          read -r SIM_ID SIM_OS SIM_NAME < <(python3 -c '
-          import json, subprocess, sys
-          def simctl(kind):
-              return json.loads(subprocess.check_output(["xcrun", "simctl", "list", kind, "available", "-j"]))[kind]
-          devices = simctl("devices")
-          runtimes = [r for r in simctl("runtimes") if r.get("platform") == "iOS"]
-          for r in sorted(runtimes, key=lambda r: [int(x) for x in r["version"].split(".")], reverse=True):
-              for d in devices.get(r["identifier"], []):
-                  if d["name"].startswith("iPhone"):
-                      print(d["udid"], r["version"], d["name"]); sys.exit()')
-          echo "SIM_NAME=$SIM_NAME" >> "$GITHUB_ENV"
-          echo "SIM_OS=$SIM_OS" >> "$GITHUB_ENV"
-          xcrun simctl boot "$SIM_ID" || true
-          xcrun simctl bootstatus "$SIM_ID"
+      - name: Wait for simulator
+        run: xcrun simctl bootstatus "$SIM_ID" -b
       - name: Test
         run: |
           run_tests() {
