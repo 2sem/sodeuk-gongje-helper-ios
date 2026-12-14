@@ -1,16 +1,15 @@
-// App Store creative asset (product page header / search results / universal): app icon, name and
-// tagline inside Apple's safe area, two tilted phone captures in the side areas.
-// Usage: swift creative-asset.swift <icon> <left capture> <right capture> <output> <width> <height> <safeX> <safeY> <safeW> <safeH>
+// App Store creative asset (product page header / search results / universal): a headline inside
+// Apple's safe area, two tilted phone captures in the side areas.
+// Usage: swift creative-asset.swift <left capture> <right capture> <output> <width> <height> <safeX> <safeY> <safeW> <safeH>
 // Safe areas (top-left origin): https://developer.apple.com/help/app-store-connect/reference/app-information/creative-assets-specifications/
 import AppKit
 
 let a = CommandLine.arguments
-guard a.count == 11, let icon = NSImage(contentsOfFile: a[1]),
-      let left = NSImage(contentsOfFile: a[2]), let right = NSImage(contentsOfFile: a[3]) else {
-    FileHandle.standardError.write("usage: creative-asset <icon> <left> <right> <output> <w> <h> <safeX> <safeY> <safeW> <safeH>\n".data(using: .utf8)!)
+guard a.count == 10, let left = NSImage(contentsOfFile: a[1]), let right = NSImage(contentsOfFile: a[2]) else {
+    FileHandle.standardError.write("usage: creative-asset <left> <right> <output> <w> <h> <safeX> <safeY> <safeW> <safeH>\n".data(using: .utf8)!)
     exit(1)
 }
-let n = a[5...].compactMap { Double($0) }
+let n = a[4...].compactMap { Double($0) }
 let (W, H) = (n[0], n[1])
 let safe = NSRect(x: n[2], y: H - n[3] - n[5], width: n[4], height: n[5])
 let unit = min(safe.width / 1646, safe.height / 661)
@@ -61,22 +60,16 @@ func text(_ s: String, size: CGFloat, weight: NSFont.Weight, color: NSColor) -> 
     return NSAttributedString(string: s, attributes: [.font: NSFont.systemFont(ofSize: size, weight: weight),
                                                       .foregroundColor: color, .paragraphStyle: style])
 }
-let title = text("소득공제도우미", size: 150 * unit, weight: .heavy, color: ink)
-let tagline = text("연봉만 넣으면 보이는 연말정산 지출 가이드", size: 60 * unit, weight: .semibold, color: accent)
-let iconSize = 220 * unit, gap1 = 44 * unit, gap2 = 26 * unit
+// The product page already shows the icon and name, so the safe area holds the app's question instead.
+let title = text("얼마 더 쓰면\n얼마 돌려받을까?", size: 140 * unit, weight: .heavy, color: ink)
+let tagline = text("연봉만 넣으면 남은 혜택이 바로 보여요", size: 60 * unit, weight: .semibold, color: accent)
+let gap = 40 * unit
 let titleH = title.size().height, tagH = tagline.size().height
-var y = safe.midY + (iconSize + gap1 + titleH + gap2 + tagH) / 2
-
-y -= iconSize
-let iconRect = NSRect(x: safe.midX - iconSize / 2, y: y, width: iconSize, height: iconSize)
-NSGraphicsContext.saveGraphicsState()
-NSBezierPath(roundedRect: iconRect, xRadius: iconSize * 0.225, yRadius: iconSize * 0.225).addClip()
-icon.draw(in: iconRect)
-NSGraphicsContext.restoreGraphicsState()
-y -= gap1 + titleH
+var y = safe.midY + (titleH + gap + tagH) / 2
+y -= titleH
 title.draw(in: NSRect(x: safe.minX, y: y, width: safe.width, height: titleH))
-y -= gap2 + tagH
+y -= gap + tagH
 tagline.draw(in: NSRect(x: safe.minX, y: y, width: safe.width, height: tagH))
 
 NSGraphicsContext.current = nil
-try! rep.representation(using: .png, properties: [:])!.write(to: URL(fileURLWithPath: a[4]))
+try! rep.representation(using: .png, properties: [:])!.write(to: URL(fileURLWithPath: a[3]))
