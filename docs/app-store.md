@@ -86,15 +86,24 @@ base64 만들기: `base64 -i 파일 | pbcopy`. 프로파일 이름은 프로파�
 
 ## 크리에이티브 에셋 (제품 페이지 헤더·검색 결과)
 
-`docs/app-store-screenshots/creative/` (PNG, 알파 없음). App Store Connect → 앱 정보 → 크리에이티브 에셋에 올려요. 규격은 [Creative assets specifications](https://developer.apple.com/help/app-store-connect/reference/app-information/creative-assets-specifications/).
+`docs/app-store-screenshots/creative/`. App Store Connect → 앱 정보 → 크리에이티브 에셋에 올려요. 규격은 [Creative assets specifications](https://developer.apple.com/help/app-store-connect/reference/app-information/creative-assets-specifications/).
 
 | 파일 | 자리 | 크기 | 안전 영역 (x, y) |
 |---|---|---|---|
-| `header.png` | 제품 페이지 헤더 (21:9) | 3840×1646 | 1646×661 (1097, 493) |
-| `search.png` | 검색 결과 (3:2) | 3840×2560 | 2168×1030 (836, 765) |
+| `header.mp4` / `header.png` | 제품 페이지 헤더 (21:9) | 3840×1646 | 1646×661 (1097, 493) |
+| `search.mp4` / `search.png` | 검색 결과 (3:2) | 3840×2560 | 2168×1030 (836, 765) |
 | `universal.png` | 헤더+검색 공용 (16:9) | 5244×2950 | 1402×962 (1921, 660) |
 
-아이콘과 이름은 제품 페이지에 이미 나오니 넣지 않아요. 안전 영역에는 헤드라인 "얼마 더 쓰면 얼마 돌려받을까?", 양옆에는 시뮬레이터 화면(얼마 쓸까, 신용·체크카드)을 둬요. `scripts/app-store/creative-asset.swift`로 다시 만들 수 있어요.
+- 영상: 8초 무한 반복, 30fps, H.264 .mp4, 오디오 없음. 마지막 프레임이 첫 프레임으로 이어져요.
+- 아이콘·이름은 제품 페이지에 이미 나오고, 기기 목업·앱 화면은 넣지 않아요. 카드·영수증·동전이 떠오르고, 안전 영역의 그래프에서 더 쓴 돈이 문턱을 넘으면 돌려받는 돈이 최대까지 올라가요.
+- 다시 만들기: `scripts/app-store/creative-motion.swift`
+
+```sh
+xcrun swiftc -O -o /tmp/motion scripts/app-store/creative-motion.swift
+/tmp/motion 3840 1646 1097 493 1646 661 --still 0.75 header.png
+/tmp/motion 3840 1646 1097 493 1646 661 --video 8 30 | ffmpeg -f rawvideo -pix_fmt bgra -s 3840x1646 -r 30 -i - \
+  -c:v libx264 -crf 18 -pix_fmt yuv420p -movflags +faststart header.mp4
+```
 
 ## 앱 미리보기
 
