@@ -13,6 +13,13 @@ struct TaxGongjeHelperApp: App {
     @State private var wasInBackground = false
     @Environment(\.scenePhase) private var scenePhase
 
+    #if DEBUG
+    /// `-disableAds` keeps ads and the tracking prompt out of App Store screenshots and previews.
+    private static let adsDisabled = ProcessInfo.processInfo.arguments.contains("-disableAds")
+    #else
+    private static let adsDisabled = false
+    #endif
+
     init() {
         Self.configureFirebase()
     }
@@ -31,7 +38,7 @@ struct TaxGongjeHelperApp: App {
                 .environment(model)
                 .environment(\.ads, ads)
                 .task(id: model.hasCompletedOnboarding) {
-                    guard model.hasCompletedOnboarding else { return }
+                    guard model.hasCompletedOnboarding, !Self.adsDisabled else { return }
                     try? await Task.sleep(for: .seconds(1))
                     await ads.start()
                 }

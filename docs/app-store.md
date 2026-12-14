@@ -69,12 +69,19 @@ base64 만들기: `base64 -i 파일 | pbcopy`. 프로파일 이름은 프로파�
 
 ## 스크린샷
 
-`docs/app-store-screenshots/iphone-6.9/` (1320×2868, iPhone 17 Pro Max 시뮬레이터, 알파 없음). 6.9형만 올리면 다른 iPhone 크기는 App Store가 자동으로 줄여서 써요.
+`docs/app-store-screenshots/iphone-6.9/` (1320×2868, iPhone 18 Pro Max 시뮬레이터, 알파 없음). 6.9형만 올리면 다른 iPhone 크기는 App Store가 자동으로 줄여서 써요. 화면 위 헤드라인은 `scripts/app-store/make-screenshots.sh`로 넣어요.
 
-1. `1-main.png`: 연봉 입력 → 최대 환급 가능액과 항목별 가이드
-2. `2-card-guide.png`: 신용·체크카드 공제 시작점·그래프·월별 계획
-3. `3-couple-split.png`: 맞벌이 공제 나누기 추천
-4. `4-refund.png`: 예상 환급액과 공제 항목
-5. `5-onboarding.png`: 첫 화면
+| 파일 | 헤드라인 | 작은 글씨 |
+|---|---|---|
+| `1-planner.png` | 얼마 더 쓰면 얼마 돌려받을까? | 연봉만 넣으면 바로 계산 |
+| `2-card.png` | 카드는 얼마부터 혜택이 시작될까? | 신용·체크카드 문턱 그래프 |
+| `3-ranking.png` | 어디에 써야 가장 이득일까? | 돌려받는 비율이 높은 순 |
+| `4-couple-split.png` | 맞벌이 부부라면 나눠 받아 아끼세요 | 카드·의료비·자녀 공제 추천 |
+| `5-parents.png` | 부모님 공제, 누가 받아야 이득? | 형제·배우자와 비교 |
+| `6-refund.png` | 올해 환급액 미리 확인하세요 | 내 정보는 내 폰에만 저장 |
 
-예시 프로필: 연봉 5,500만원, 기혼(배우자 연봉 3,800만원), 2018년생 자녀 1명, 카드 1,440만원, 연금저축 300만원.
+예시 프로필(`scripts/app-store/demo-profile.swift`): 연봉 5,500만원, 기혼(배우자 연봉 3,800만원), 2019년생 자녀 1명, 부모님(만 68세) 1명, 카드 1,830만원, 연금저축 300만원. 광고 없이 찍으려면 Debug 빌드를 `-disableAds` 인자로 실행해요.
+
+## 앱 미리보기
+
+`docs/app-store-screenshots/iphone-6.9/app-preview.mp4` (886×1920, 30fps, H.264, 28초, 무음 AAC 트랙). 얼마 쓸까 → 신용·체크카드 그래프 → 내 환급액 → 계산 내역 순서예요. App Store Connect의 6.9형 iPhone 미리보기 칸에 올려요.
