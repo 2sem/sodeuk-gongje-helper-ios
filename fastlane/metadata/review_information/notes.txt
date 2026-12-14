@@ -1,7 +1,18 @@
-소득공제도우미 is a reference calculator for Korean employees' year-end tax settlement (연말정산). It estimates how much more spending (credit/debit card, pension savings, medical, donations, rent) qualifies for deductions and the expected refund.
+소득공제도우미 is a reference calculator for Korean employees' year-end tax settlement (연말정산). No account or login is needed.
 
-- No account or login. All features are available right after the short onboarding (enter an annual salary, e.g. 55,000,000).
-- It does not provide banking, payment, investment or tax-filing services and does not connect to any financial institution. It is not tax advice; the app shows this disclaimer.
-- Salary and family data stay on the device. The app only downloads public tax rules (Supabase, read-only) and falls back to rules bundled in the app when offline.
-- Ads: Google AdMob native ads, a rewarded ad that opens two comparison tools (couple split, who claims a dependent) for 24 hours (if no ad loads, the tool opens anyway), and an app open ad when returning to the app (at most every 4 hours). Ads are limited to general-audience content. Users can report an ad under 계산 기준 · 개인정보 → 문의 → 부적절한 광고 신고하기.
-- Tracking permission (ATT) is requested once after onboarding; every feature works if declined.
+HOW TO TEST (about 2 minutes)
+1. Tap 시작하기 (Start). The tracking prompt (ATT) appears once; either answer works.
+2. Tab 얼마 쓸까: tap the 5,000만원 chip (or type 55000000 as annual salary). The maximum refund (최대 …원) and a list sorted by refund rate appear immediately.
+3. Tap a row, e.g. 신용·체크카드: a chart shows the spending threshold (문턱, 25% of salary) where the benefit starts. Enter an amount already spent and tap 이 금액을 내 정보로 저장 to see the remaining plan.
+4. Open 가족·상황 (고급) on the same tab:
+   - Turn on 결혼했어요, then tap 맞벌이 공제 나누기 (couple split).
+   - Tap 부모님 추가, then 누가 받을까? (who should claim the parent).
+   Both open after a rewarded ad (marked 광고) and stay open for 24 hours. If no ad loads, the tool opens anyway.
+5. Tab 내 환급액: expected refund, deduction categories to edit, document checklist (회사에 낼 서류 체크리스트).
+6. 내 환급액 → 계산 기준 · 개인정보: tax-law sources, disclaimer, 입력한 정보 모두 지우기 (delete all data), 문의 → 이메일로 문의하기 / 부적절한 광고 신고하기 (report an ad).
+
+NOTES
+- Not a financial service: no banking, payment, investment or tax filing, and no connection to any financial institution. It shows a disclaimer that it is not tax advice.
+- Salary and family data stay on the device. The app only downloads public tax rules (Supabase, read-only) and uses rules bundled in the app when offline.
+- Ads (Google AdMob): native ads in lists, the rewarded ad above, and an app open ad when returning to the app (at most every 4 hours, never on first launch). Ads are limited to general-audience content.
+- Every feature works if tracking is declined.
