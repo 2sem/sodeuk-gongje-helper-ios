@@ -38,7 +38,7 @@
 
 ## 키워드
 
-연말정산,소득공제,세액공제,환급,13월의월급,카드공제,연금저축,IRP,월세공제,절세
+연말정산,소득공제,세액공제,환급,카드공제,연금저축,IRP,월세공제,절세
 
 ## 버전
 
@@ -47,7 +47,9 @@
 
 ## 배포 (GitHub Actions + fastlane)
 
-Actions → **DEPLOY IOS** → Run workflow. `심사제출`을 끄면 TestFlight에만 올리고, 켜면 App Store 심사까지 제출해요. 메타데이터와 스크린샷은 App Store Connect에서 직접 관리해요.
+Actions → **DEPLOY IOS** → Run workflow. `심사제출`을 끄면 TestFlight에만 올리고, 켜면 App Store 심사까지 제출해요. 심사제출 때는 `fastlane/metadata/`(이름·부제·설명·키워드·URL·카테고리)와 `docs/app-store-screenshots/iphone-6.9/*.png`도 함께 올리고, 콘텐츠 권한은 "제3자 콘텐츠 없음"으로 답해요. 설명·키워드를 바꾸면 이 문서와 `fastlane/metadata/ko/`를 같이 고쳐요.
+
+App Store Connect에서 직접 해야 하는 것: 가격(무료), 앱 개인정보 답변 **게시**, 앱 미리보기 영상(`app-preview.mp4`) 업로드.
 
 필요한 GitHub Secrets:
 

@@ -4,8 +4,20 @@ platform :ios do
   APP_TARGET = "TaxGongjeHelper"
   XCODEPROJ = "./TaxGongjeHelper.xcodeproj"
 
+  # Lane code runs inside fastlane/, actions run from the repo root.
+  REPO_ROOT = ENV["GITHUB_WORKSPACE"] || File.expand_path(File.exist?("Fastfile") ? ".." : ".")
+
   def api_key_path
     ENV["IOS_KEY_PATH"]
+  end
+
+  # deliver reads screenshots from <path>/<locale>/; the PNGs live in docs/ next to the App Preview.
+  def app_store_screenshots_path
+    root = File.join(REPO_ROOT, "Output/screenshots")
+    FileUtils.rm_rf(root)
+    FileUtils.mkdir_p(File.join(root, "ko"))
+    FileUtils.cp(Dir[File.join(REPO_ROOT, "docs/app-store-screenshots/iphone-6.9/*.png")].sort, File.join(root, "ko"))
+    root
   end
 
   def install_signing
@@ -61,10 +73,13 @@ platform :ios do
         ipa: ENV["IOS_IPA_PATH"],
         api_key_path: api_key_path,
         app_identifier: ENV["PACKAGE_NAME"],
+        metadata_path: File.join(REPO_ROOT, "fastlane/metadata"),
+        screenshots_path: app_store_screenshots_path,
+        overwrite_screenshots: true,
+        submission_information: { content_rights_contains_third_party_content: false },
         submit_for_review: true,
         automatic_release: false,
         force: true,
-        skip_screenshots: true,
         run_precheck_before_submit: false
       )
     else
