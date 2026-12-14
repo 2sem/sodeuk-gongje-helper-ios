@@ -45,6 +45,8 @@ public final class GoogleAdService: NSObject, AdProviding, GADManagerDelegate, N
         if ATTrackingManager.trackingAuthorizationStatus == .notDetermined {
             _ = await ATTrackingManager.requestTrackingAuthorization()
         }
+        // The app is rated 4+, so ads must be suitable for all ages (App Review Guideline 2.5.18).
+        MobileAds.shared.requestConfiguration.maxAdContentRating = .general
         MobileAds.shared.start(completionHandler: nil)
         manager.prepare(rewardUnit: .rewarded, isTesting: isTesting)
         manager.prepare(openingUnit: .opening, isTesting: isTesting, interval: Self.openingInterval)

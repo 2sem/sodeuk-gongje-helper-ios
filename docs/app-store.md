@@ -49,7 +49,9 @@
 
 Actions → **DEPLOY IOS** → Run workflow. `심사제출`을 끄면 TestFlight에만 올리고, 켜면 App Store 심사까지 제출해요. 심사제출 때는 `fastlane/metadata/`(이름·부제·설명·키워드·URL·카테고리)와 `docs/app-store-screenshots/iphone-6.9/*.png`도 함께 올리고, 콘텐츠 권한은 "제3자 콘텐츠 없음"으로 답해요. 설명·키워드를 바꾸면 이 문서와 `fastlane/metadata/ko/`를 같이 고쳐요.
 
-App Store Connect에서 직접 해야 하는 것: 가격(무료), 앱 개인정보 답변 **게시**, 앱 미리보기 영상(`app-preview.mp4`) 업로드.
+심사 메모(`fastlane/metadata/review_information/notes.txt`)와 저작권(`fastlane/metadata/copyright.txt`)도 같이 올라가요.
+
+App Store Connect에서 직접 해야 하는 것: 연령 등급 설문(광고 포함 "예"), 앱 심사 연락처, 가격(무료), 앱 개인정보 답변 **게시**, 앱 미리보기 영상(`app-preview.mp4`) 업로드.
 
 필요한 GitHub Secrets:
 
