@@ -84,6 +84,27 @@ base64 만들기: `base64 -i 파일 | pbcopy`. 프로파일 이름은 프로파�
 
 예시 프로필(`scripts/app-store/demo-profile.swift`): 연봉 5,500만원, 기혼(배우자 연봉 3,800만원), 2019년생 자녀 1명, 부모님(만 68세) 1명, 카드 1,830만원, 연금저축 300만원. 광고 없이 찍으려면 Debug 빌드를 `-disableAds` 인자로 실행해요.
 
+## 크리에이티브 에셋 (제품 페이지 헤더·검색 결과)
+
+`docs/app-store-screenshots/creative/`. App Store Connect → 앱 정보 → 크리에이티브 에셋에 올려요. 규격은 [Creative assets specifications](https://developer.apple.com/help/app-store-connect/reference/app-information/creative-assets-specifications/).
+
+| 파일 | 자리 | 크기 | 안전 영역 (x, y) |
+|---|---|---|---|
+| `header.mp4` / `header.png` | 제품 페이지 헤더 (21:9) | 3840×1646 | 1646×661 (1097, 493) |
+| `search.mp4` / `search.png` | 검색 결과 (3:2) | 3840×2560 | 2168×1030 (836, 765) |
+| `universal.png` | 헤더+검색 공용 (16:9) | 5244×2950 | 1402×962 (1921, 660) |
+
+- 영상: 8초 무한 반복, 30fps, H.264 .mp4, 오디오 없음. 마지막 프레임이 첫 프레임으로 이어져요.
+- 콘셉트: 연봉 → 지출 → 환급. 안전 영역의 카드 3장이 차례로 켜져요 (연봉 5,500만원 → 지출 +1,770만원, 혜택 시작선 넘김 → 환급 +577,500원, ₩ 동전). 배경에는 카드·영수증·₩ 동전·12월 달력이 떠올라요. 아이콘·이름(제품 페이지에 이미 나옴)과 기기 목업·앱 화면은 넣지 않아요.
+- 다시 만들기: `scripts/app-store/creative-motion.swift`
+
+```sh
+xcrun swiftc -O -o /tmp/motion scripts/app-store/creative-motion.swift
+/tmp/motion 3840 1646 1097 493 1646 661 --still 0.75 header.png
+/tmp/motion 3840 1646 1097 493 1646 661 --video 8 30 | ffmpeg -f rawvideo -pix_fmt bgra -s 3840x1646 -r 30 -i - \
+  -c:v libx264 -crf 18 -pix_fmt yuv420p -movflags +faststart header.mp4
+```
+
 ## 앱 미리보기
 
 `docs/app-store-screenshots/iphone-6.9/app-preview.mp4` (886×1920, 30fps, H.264, 28초, 무음 AAC 트랙). 얼마 쓸까 → 신용·체크카드 그래프 → 내 환급액 → 계산 내역 순서예요. App Store Connect의 6.9형 iPhone 미리보기 칸에 올려요.
