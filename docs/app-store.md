@@ -84,6 +84,18 @@ base64 만들기: `base64 -i 파일 | pbcopy`. 프로파일 이름은 프로파�
 
 예시 프로필(`scripts/app-store/demo-profile.swift`): 연봉 5,500만원, 기혼(배우자 연봉 3,800만원), 2019년생 자녀 1명, 부모님(만 68세) 1명, 카드 1,830만원, 연금저축 300만원. 광고 없이 찍으려면 Debug 빌드를 `-disableAds` 인자로 실행해요.
 
+## 크리에이티브 에셋 (제품 페이지 헤더·검색 결과)
+
+`docs/app-store-screenshots/creative/` (PNG, 알파 없음). App Store Connect → 앱 정보 → 크리에이티브 에셋에 올려요. 규격은 [Creative assets specifications](https://developer.apple.com/help/app-store-connect/reference/app-information/creative-assets-specifications/).
+
+| 파일 | 자리 | 크기 | 안전 영역 (x, y) |
+|---|---|---|---|
+| `header.png` | 제품 페이지 헤더 (21:9) | 3840×1646 | 1646×661 (1097, 493) |
+| `search.png` | 검색 결과 (3:2) | 3840×2560 | 2168×1030 (836, 765) |
+| `universal.png` | 헤더+검색 공용 (16:9) | 5244×2950 | 1402×962 (1921, 660) |
+
+앱 아이콘·이름·부제는 안전 영역 안에, 시뮬레이터 화면(얼마 쓸까, 신용·체크카드)은 양옆에 둬요. `scripts/app-store/creative-asset.swift`로 다시 만들 수 있어요.
+
 ## 앱 미리보기
 
 `docs/app-store-screenshots/iphone-6.9/app-preview.mp4` (886×1920, 30fps, H.264, 28초, 무음 AAC 트랙). 얼마 쓸까 → 신용·체크카드 그래프 → 내 환급액 → 계산 내역 순서예요. App Store Connect의 6.9형 iPhone 미리보기 칸에 올려요.
