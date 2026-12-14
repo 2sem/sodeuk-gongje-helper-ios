@@ -1,6 +1,6 @@
 // App Store creative assets (product page header / search results / universal) without app screens:
-// cards, receipts, coins and December calendar pages drift upward while a chart in Apple's safe area shows spending crossing the
-// deduction threshold and the refund growing. The animation loops seamlessly.
+// cards, receipts, coins and December calendar pages drift upward while Apple's safe area shows
+// salary → spending → refund. The animation loops seamlessly.
 // Usage:
 //   creative-motion <width> <height> <safeX> <safeY> <safeW> <safeH> --still <phase 0..1> <output.png>
 //   creative-motion <width> <height> <safeX> <safeY> <safeW> <safeH> --video <seconds> <fps> | ffmpeg -f rawvideo -pix_fmt bgra ...
@@ -41,6 +41,7 @@ func won(_ v: Double) -> String {
     let f = NumberFormatter(); f.numberStyle = .decimal
     return f.string(from: NSNumber(value: Int(v)))! + "원"
 }
+func man(_ v: CGFloat) -> String { won(Double(v).rounded()).replacingOccurrences(of: "원", with: "만원") }
 func smooth(_ t: CGFloat) -> CGFloat { let c = min(max(t, 0), 1); return c * c * (3 - 2 * c) }
 
 func drawFloater(_ f: Floater, phase: CGFloat) {
@@ -87,74 +88,90 @@ func drawFloater(_ f: Floater, phase: CGFloat) {
     NSGraphicsContext.restoreGraphicsState()
 }
 
-// Refund vs spending: nothing until the threshold, then linear up to the cap.
-let (t1, t2) = (CGFloat(0.32), CGFloat(0.78))
-func curve(_ x: CGFloat) -> CGFloat { min(max((x - t1) / (t2 - t1), 0), 1) }
+// The app in one line: salary → spending → refund. The three cards light up in turn, hold, then all
+// values rewind to 0 together so the last frame flows into the first.
+let violet = rgb(0.45, 0.36, 0.95)
+func fit(_ s: String, _ size: CGFloat, _ weight: NSFont.Weight, _ color: NSColor, width: CGFloat) -> NSAttributedString {
+    let t = text(s, size, weight, color)
+    return t.size().width <= width ? t : text(s, size * width / t.size().width, weight, color)
+}
+func roundedBar(_ r: NSRect, _ color: NSColor) {
+    color.setFill(); NSBezierPath(roundedRect: r, xRadius: r.height / 2, yRadius: r.height / 2).fill()
+}
+func coin(at c: NSPoint, size: CGFloat, alpha: CGFloat) {
+    refund.withAlphaComponent(alpha).setFill()
+    NSBezierPath(ovalIn: NSRect(x: c.x - size / 2, y: c.y - size / 2, width: size, height: size)).fill()
+    let w = text("₩", size * 0.55, .heavy, NSColor.white.withAlphaComponent(alpha))
+    w.draw(at: NSPoint(x: c.x - w.size().width / 2, y: c.y - w.size().height / 2))
+}
 
-func drawChart(phase: CGFloat) {
-    let card = safe.insetBy(dx: 20 * unit, dy: 20 * unit)
+func drawFlow(phase: CGFloat) {
+    let rewind = 1 - smooth((phase - 0.88) / 0.12)
+    let s1 = smooth((phase - 0.02) / 0.18) * rewind
+    let s2 = smooth((phase - 0.27) / 0.20) * rewind
+    let s3 = smooth((phase - 0.55) / 0.20) * rewind
+    let a1 = smooth((phase - 0.20) / 0.06) * rewind
+    let a2 = smooth((phase - 0.48) / 0.06) * rewind
+
+    let arrowW = 120 * unit
+    let cardW = (safe.width - 40 * unit - arrowW * 2) / 3
+    let cardH = min(safe.height - 60 * unit, cardW * 1.2)
+    let y0 = safe.midY - cardH / 2
+    let cards = (0..<3).map { NSRect(x: safe.minX + 20 * unit + CGFloat($0) * (cardW + arrowW), y: y0, width: cardW, height: cardH) }
+    let pad = 44 * unit
+
     let shadow = NSShadow()
-    shadow.shadowColor = NSColor.black.withAlphaComponent(0.14)
-    shadow.shadowBlurRadius = 60 * unit
-    shadow.shadowOffset = NSSize(width: 0, height: -16 * unit)
-    NSGraphicsContext.saveGraphicsState(); shadow.set()
-    NSColor.white.setFill()
-    NSBezierPath(roundedRect: card, xRadius: 56 * unit, yRadius: 56 * unit).fill()
-    NSGraphicsContext.restoreGraphicsState()
-
-    // spending runs up over the first 70% of the loop, holds, then rewinds to 0 so the loop is seamless
-    let q = smooth(phase / 0.7) * (1 - smooth((phase - 0.86) / 0.14))
-    let pad = 64 * unit
-    let label = text("돌려받는 돈", 46 * unit, .semibold, gray)
-    let amount = text("+" + won((Double(curve(q) * 577_500) / 100).rounded() * 100), 104 * unit, .heavy, refund)
-    let top = card.maxY - pad
-    label.draw(at: NSPoint(x: card.minX + pad, y: top - label.size().height))
-    amount.draw(at: NSPoint(x: card.minX + pad, y: top - label.size().height - amount.size().height))
-    let spentLabel = text("더 쓴 돈", 46 * unit, .semibold, gray)
-    spentLabel.draw(at: NSPoint(x: card.maxX - pad - spentLabel.size().width, y: top - spentLabel.size().height))
-    let spent = text(won((Double(q * 30_000_000) / 10_000).rounded() * 10_000), 70 * unit, .bold, ink)
-    spent.draw(at: NSPoint(x: card.maxX - pad - spent.size().width, y: top - spentLabel.size().height - spent.size().height - 14 * unit))
-
-    let tickH = text("최대", 34 * unit, .semibold, gray).size().height
-    let plotBottom = card.minY + pad * 0.7 + tickH + 12 * unit
-    let plotTop = top - label.size().height - amount.size().height - 40 * unit
-    let plot = NSRect(x: card.minX + pad, y: plotBottom, width: card.width - pad * 2, height: plotTop - plotBottom)
-    func pt(_ x: CGFloat) -> NSPoint { NSPoint(x: plot.minX + x * plot.width, y: plot.minY + curve(x) * plot.height) }
-
-    gray.withAlphaComponent(0.25).setStroke()
-    let axis = NSBezierPath(); axis.lineWidth = 4 * unit
-    axis.move(to: NSPoint(x: plot.minX, y: plot.minY)); axis.line(to: NSPoint(x: plot.maxX, y: plot.minY)); axis.stroke()
-    for (x, s) in [(t1, "혜택 시작"), (t2, "최대")] {
-        let dash = NSBezierPath(); dash.lineWidth = 3 * unit
-        dash.setLineDash([14 * unit, 12 * unit], count: 2, phase: 0)
-        dash.move(to: NSPoint(x: plot.minX + x * plot.width, y: plot.minY))
-        dash.line(to: NSPoint(x: plot.minX + x * plot.width, y: plot.maxY)); dash.stroke()
-        let l = text(s, 34 * unit, .semibold, gray)
-        l.draw(at: NSPoint(x: plot.minX + x * plot.width - l.size().width / 2, y: plot.minY - 12 * unit - l.size().height))
+    shadow.shadowColor = NSColor.black.withAlphaComponent(0.13)
+    shadow.shadowBlurRadius = 50 * unit
+    shadow.shadowOffset = NSSize(width: 0, height: -14 * unit)
+    for c in cards {
+        NSGraphicsContext.saveGraphicsState(); shadow.set()
+        NSColor.white.setFill(); NSBezierPath(roundedRect: c, xRadius: 48 * unit, yRadius: 48 * unit).fill()
+        NSGraphicsContext.restoreGraphicsState()
     }
 
-    let steps = 120
-    let full = NSBezierPath(); full.lineWidth = 10 * unit; full.lineCapStyle = .round; full.lineJoinStyle = .round
-    full.move(to: pt(0)); for i in 1...steps { full.line(to: pt(CGFloat(i) / CGFloat(steps))) }
-    gray.withAlphaComponent(0.18).setStroke(); full.stroke()
-
-    guard q > 0.001 else { return }
-    let done = NSBezierPath(); done.lineWidth = 12 * unit; done.lineCapStyle = .round; done.lineJoinStyle = .round
-    let area = NSBezierPath(); area.move(to: NSPoint(x: plot.minX, y: plot.minY))
-    let k = max(1, Int(CGFloat(steps) * q))
-    for i in 0...k {
-        let p = pt(q * CGFloat(i) / CGFloat(k))
-        if i == 0 { done.move(to: p) } else { done.line(to: p) }
-        area.line(to: p)
+    for (i, lit) in [a1, a2].enumerated() {
+        let x = cards[i].maxX + arrowW / 2, y = safe.midY, w = arrowW * 0.42
+        let path = NSBezierPath(); path.lineWidth = 16 * unit; path.lineCapStyle = .round; path.lineJoinStyle = .round
+        path.move(to: NSPoint(x: x - w, y: y)); path.line(to: NSPoint(x: x + w, y: y))
+        path.move(to: NSPoint(x: x + w * 0.35, y: y + w * 0.6)); path.line(to: NSPoint(x: x + w, y: y)); path.line(to: NSPoint(x: x + w * 0.35, y: y - w * 0.6))
+        gray.withAlphaComponent(0.25).blended(withFraction: lit, of: accent)!.setStroke(); path.stroke()
     }
-    area.line(to: NSPoint(x: pt(q).x, y: plot.minY)); area.close()
-    NSGradient(starting: refund.withAlphaComponent(0.28), ending: refund.withAlphaComponent(0.02))!.draw(in: area, angle: -90)
-    accent.setStroke(); done.stroke()
-    let dot = pt(q), r = 22 * unit
-    NSColor.white.setFill()
-    NSBezierPath(ovalIn: NSRect(x: dot.x - r * 1.5, y: dot.y - r * 1.5, width: r * 3, height: r * 3)).fill()
-    accent.setFill()
-    NSBezierPath(ovalIn: NSRect(x: dot.x - r, y: dot.y - r, width: r * 2, height: r * 2)).fill()
+
+    let steps: [(String, NSColor, CGFloat, String)] = [
+        ("연봉", accent, s1, man(s1 * 5_500)),
+        ("지출", violet, s2, "+" + man(s2 * 1_770)),
+        ("환급", refund, s3, "+" + won((Double(s3 * 577_500) / 100).rounded() * 100)),
+    ]
+    for (i, (name, color, v, value)) in steps.enumerated() {
+        let c = cards[i], on = 0.35 + 0.65 * min(1, v * 4)
+        let pill = text(name, 44 * unit, .bold, NSColor.white)
+        let pr = NSRect(x: c.minX + pad, y: c.maxY - pad - pill.size().height - 16 * unit,
+                        width: pill.size().width + 48 * unit, height: pill.size().height + 16 * unit)
+        roundedBar(pr, color.withAlphaComponent(on))
+        pill.draw(at: NSPoint(x: pr.minX + 24 * unit, y: pr.minY + 8 * unit))
+        let big = fit(value, 96 * unit, .heavy, (i == 2 ? refund : ink).withAlphaComponent(on), width: c.width - pad * 2)
+        big.draw(at: NSPoint(x: c.minX + pad, y: c.midY - big.size().height / 2))
+
+        let bar = NSRect(x: c.minX + pad, y: c.minY + pad + 40 * unit, width: c.width - pad * 2, height: 26 * unit)
+        roundedBar(bar, gray.withAlphaComponent(0.14))
+        if v > 0.001 { roundedBar(NSRect(x: bar.minX, y: bar.minY, width: max(bar.height, bar.width * v), height: bar.height), color) }
+        if i == 1 { // deduction threshold on the spending bar
+            let tx = bar.minX + bar.width * 0.45
+            let tick = NSBezierPath(); tick.lineWidth = 5 * unit
+            tick.move(to: NSPoint(x: tx, y: bar.minY - 10 * unit)); tick.line(to: NSPoint(x: tx, y: bar.maxY + 10 * unit))
+            ink.withAlphaComponent(0.55).setStroke(); tick.stroke()
+            let l = text("혜택 시작", 30 * unit, .semibold, gray)
+            l.draw(at: NSPoint(x: tx - l.size().width / 2, y: bar.minY - 14 * unit - l.size().height))
+        }
+    }
+
+    for j in 0..<5 { // coins pop out of the refund card
+        let t = min(max((s3 * 1.3 - CGFloat(j) * 0.12) / 0.6, 0), 1)
+        guard t > 0, t < 1 else { continue }
+        let x = cards[2].midX + (CGFloat(j) - 2) * cardW * 0.2
+        coin(at: NSPoint(x: x, y: cards[2].maxY - 20 * unit + t * 170 * unit), size: 90 * unit, alpha: sin(t * .pi))
+    }
 }
 
 let space = CGColorSpace(name: CGColorSpace.sRGB)!
@@ -165,7 +182,7 @@ func render(_ phase: CGFloat) {
     NSGraphicsContext.current = NSGraphicsContext(cgContext: ctx, flipped: false)
     background.draw(in: NSRect(x: 0, y: 0, width: W, height: H), angle: -90)
     for f in floaters { drawFloater(f, phase: phase) }
-    drawChart(phase: phase)
+    drawFlow(phase: phase)
     NSGraphicsContext.current = nil
 }
 
