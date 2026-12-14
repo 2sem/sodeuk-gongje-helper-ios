@@ -152,6 +152,15 @@ struct AboutView: View {
                 Button("입력한 정보 모두 지우기", role: .destructive) { confirmsReset = true }
             }
             Section {
+                Link("이메일로 문의하기", destination: Support.mail(subject: "소득공제도우미 문의"))
+                Link("부적절한 광고 신고하기", destination: Support.mail(subject: "소득공제도우미 광고 신고",
+                                                                body: "어떤 광고였는지(광고주·내용)와 본 화면을 적어 주세요.\n\n"))
+            } header: {
+                Text("문의")
+            } footer: {
+                Text(verbatim: Support.email)
+            }
+            Section {
                 Text("이 앱은 참고용 계산기이며 세무 자문이 아니에요. 정확한 세액은 회사 연말정산 결과나 국세청(126)에서 확인하세요.")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
@@ -162,5 +171,17 @@ struct AboutView: View {
         .confirmationDialog("입력한 정보를 모두 지울까요?", isPresented: $confirmsReset, titleVisibility: .visible) {
             Button("지우기", role: .destructive) { model.reset() }
         }
+    }
+}
+
+enum Support {
+    static let email = "kofggm@gmail.com"
+
+    static func mail(subject: String, body: String = "") -> URL {
+        var components = URLComponents()
+        components.scheme = "mailto"
+        components.path = email
+        components.queryItems = [URLQueryItem(name: "subject", value: subject), URLQueryItem(name: "body", value: body)]
+        return components.url!
     }
 }

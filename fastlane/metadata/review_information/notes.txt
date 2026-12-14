@@ -1,0 +1,7 @@
+소득공제도우미 is a reference calculator for Korean employees' year-end tax settlement (연말정산). It estimates how much more spending (credit/debit card, pension savings, medical, donations, rent) qualifies for deductions and the expected refund.
+
+- No account or login. All features are available right after the short onboarding (enter an annual salary, e.g. 55,000,000).
+- It does not provide banking, payment, investment or tax-filing services and does not connect to any financial institution. It is not tax advice; the app shows this disclaimer.
+- Salary and family data stay on the device. The app only downloads public tax rules (Supabase, read-only) and falls back to rules bundled in the app when offline.
+- Ads: Google AdMob native ads, a rewarded ad that opens two comparison tools (couple split, who claims a dependent) for 24 hours (if no ad loads, the tool opens anyway), and an app open ad when returning to the app (at most every 4 hours). Ads are limited to general-audience content. Users can report an ad under 계산 기준 · 개인정보 → 문의 → 부적절한 광고 신고하기.
+- Tracking permission (ATT) is requested once after onboarding; every feature works if declined.
