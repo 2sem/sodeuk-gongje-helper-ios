@@ -1,5 +1,5 @@
 // App Store creative assets (product page header / search results / universal) without app screens:
-// cards, receipts and coins drift upward while a chart in Apple's safe area shows spending crossing the
+// cards, receipts, coins and December calendar pages drift upward while a chart in Apple's safe area shows spending crossing the
 // deduction threshold and the refund growing. The animation loops seamlessly.
 // Usage:
 //   creative-motion <width> <height> <safeX> <safeY> <safeW> <safeH> --still <phase 0..1> <output.png>
@@ -29,7 +29,7 @@ var seed: UInt64 = 7
 func rnd() -> CGFloat { seed = seed &* 6364136223846793005 &+ 1442695040888963407; return CGFloat(seed >> 33) / CGFloat(1 << 31) }
 let canvas = H / 1646
 let floaters: [Floater] = (0..<Int(24 * W / 3840)).map { i in
-    Floater(kind: i % 3, x: rnd() * W, y0: rnd(), size: (80 + rnd() * 100) * canvas * 1.6,
+    Floater(kind: i % 4, x: rnd() * W, y0: rnd(), size: (80 + rnd() * 100) * canvas * 1.6,
             spin: rnd() * .pi * 2, tilt: (rnd() - 0.5) * 50, alpha: 0.25 + rnd() * 0.35,
             laps: 1 + Int(rnd() * 2), color: palette[Int(rnd() * 4) % 4])
 }
@@ -64,6 +64,19 @@ func drawFloater(_ f: Floater, phase: CGFloat) {
         NSBezierPath(ovalIn: NSRect(x: -s / 2, y: -s / 2, width: s, height: s)).fill()
         let w = text("₩", s * 0.55, .heavy, NSColor.white.withAlphaComponent(min(1, f.alpha + 0.3)))
         w.draw(at: NSPoint(x: -w.size().width / 2, y: -w.size().height / 2))
+    case 3: // December calendar page: year-end is the last chance to spend for the deduction
+        let r = NSRect(x: -s * 0.45, y: -s * 0.5, width: s * 0.9, height: s)
+        let page = NSBezierPath(roundedRect: r, xRadius: s * 0.1, yRadius: s * 0.1)
+        NSGraphicsContext.saveGraphicsState()
+        page.addClip()
+        NSColor.white.withAlphaComponent(min(1, f.alpha + 0.35)).setFill(); r.fill()
+        rgb(0.95, 0.33, 0.30, min(1, f.alpha + 0.3)).setFill()
+        NSRect(x: r.minX, y: r.maxY - s * 0.26, width: r.width, height: s * 0.26).fill()
+        NSGraphicsContext.restoreGraphicsState()
+        let dec = text("DEC", s * 0.15, .heavy, NSColor.white)
+        dec.draw(at: NSPoint(x: -dec.size().width / 2, y: r.maxY - s * 0.13 - dec.size().height / 2))
+        let day = text("12", s * 0.5, .heavy, ink.withAlphaComponent(min(1, f.alpha + 0.35)))
+        day.draw(at: NSPoint(x: -day.size().width / 2, y: r.minY + (s * 0.74 - day.size().height) / 2))
     default: // receipt
         let r = NSRect(x: -s * 0.38, y: -s * 0.55, width: s * 0.76, height: s * 1.1)
         NSColor.white.withAlphaComponent(f.alpha + 0.2).setFill()
