@@ -1,18 +1,26 @@
-소득공제도우미 is a reference calculator for Korean employees' year-end tax settlement (연말정산). No account or login is needed.
+1. PURPOSE AND AUDIENCE
+소득공제도우미 is a free reference calculator for salaried employees in South Korea preparing their year-end tax settlement (연말정산). Korean employees can lower their income tax by spending on items such as credit/debit cards, pension savings and donations, but the rules (e.g. card spending only counts above 25% of salary) are hard to apply. From the annual salary, the app shows how much more to spend per item to get a benefit, the expected refund, and who in the family should claim each deduction. No account or login.
 
-HOW TO TEST (about 2 minutes)
-1. Tap 시작하기 (Start). The tracking prompt (ATT) appears once; either answer works.
-2. Tab 얼마 쓸까: tap the 5,000만원 chip (or type 55000000 as annual salary). The maximum refund (최대 …원) and a list sorted by refund rate appear immediately.
-3. Tap a row, e.g. 신용·체크카드: a chart shows the spending threshold (문턱, 25% of salary) where the benefit starts. Enter an amount already spent and tap 이 금액을 내 정보로 저장 to see the remaining plan.
-4. Open 가족·상황 (고급) on the same tab:
-   - Turn on 결혼했어요, then tap 맞벌이 공제 나누기 (couple split).
-   - Tap 부모님 추가, then 누가 받을까? (who should claim the parent).
-   Both open after a rewarded ad (marked 광고) and stay open for 24 hours. If no ad loads, the tool opens anyway.
-5. Tab 내 환급액: expected refund, deduction categories to edit, document checklist (회사에 낼 서류 체크리스트).
-6. 내 환급액 → 계산 기준 · 개인정보: tax-law sources, disclaimer, 입력한 정보 모두 지우기 (delete all data), 문의 → 이메일로 문의하기 / 부적절한 광고 신고하기 (report an ad).
+2. HOW TO TEST (about 2 minutes)
+1) Tap 시작하기 (Start). The tracking prompt (ATT) appears once; either answer works.
+2) Tab 얼마 쓸까: tap the 5,000만원 chip (or type 55000000). The maximum refund (최대 …원) and a list sorted by refund rate appear.
+3) Tap 신용·체크카드: a chart shows the threshold (문턱) where the benefit starts. Enter an amount and tap 이 금액을 내 정보로 저장.
+4) Open 가족·상황 (고급): turn on 결혼했어요, then tap 맞벌이 공제 나누기; tap 부모님 추가, then 누가 받을까?. Both open after a rewarded ad (marked 광고) for 24 hours; if no ad loads, they open anyway.
+5) Tab 내 환급액: expected refund, categories to edit, document checklist.
+6) 내 환급액 → 계산 기준 · 개인정보: tax-law sources, disclaimer, 입력한 정보 모두 지우기 (delete all data), 문의 → 이메일로 문의하기 / 부적절한 광고 신고하기 (report an ad).
+No login, sample files or special setup needed.
 
-NOTES
-- Not a financial service: no banking, payment, investment or tax filing, and no connection to any financial institution. It shows a disclaimer that it is not tax advice.
-- Salary and family data stay on the device. The app only downloads public tax rules (Supabase, read-only) and uses rules bundled in the app when offline.
-- Ads (Google AdMob): native ads in lists, the rewarded ad above, and an app open ad when returning to the app (at most every 4 hours, never on first launch). Ads are limited to general-audience content.
-- Every feature works if tracking is declined.
+3. EXTERNAL SERVICES
+- Supabase: read-only download of public Korean tax-rule parameters. No user data is sent; rules bundled in the app are used offline.
+- Google AdMob: ads (the only revenue).
+- Firebase Analytics and Crashlytics: usage statistics and crash reports.
+No authentication, payment or AI services. Salary and family data stay on the device.
+
+4. REGIONS
+The app works the same in every region. Its content is Korean tax law in Korean, for people paid in Korea.
+
+5. REGULATED INDUSTRY
+The app provides no financial, banking, investment, payment or tax-filing service, does not connect to any institution or government system, and gives no professional tax advice; it shows a disclaimer and refers users to their employer or the National Tax Service (126). The tax rules come from public Korean law (소득세법, 조세특례제한법) and public National Tax Service guidance. No protected third-party material.
+
+6. IN-APP PURCHASE
+None. The app is free with ads.
