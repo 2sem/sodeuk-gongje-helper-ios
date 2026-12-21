@@ -6,12 +6,15 @@ public protocol AdProviding: AnyObject {
     @MainActor func showRewarded() async -> Bool
     /// A native ad card for one spot on screen (each placement gets its own ad); empty until it loads.
     @MainActor func nativeAdView(placement: String) -> AnyView
+    /// When an app-opening or rewarded ad was last shown, so other prompts don't stack on top of it.
+    @MainActor var lastFullScreenAdAt: Date? { get }
 }
 
 public final class NoAds: AdProviding {
     public init() {}
     @MainActor public func showRewarded() async -> Bool { true }
     @MainActor public func nativeAdView(placement: String) -> AnyView { AnyView(EmptyView()) }
+    @MainActor public var lastFullScreenAdAt: Date? { nil }
 }
 
 public extension EnvironmentValues {

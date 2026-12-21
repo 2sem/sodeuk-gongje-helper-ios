@@ -86,6 +86,10 @@ public final class GoogleAdService: NSObject, AdProviding, GADManagerDelegate, N
         }
     }
 
+    public var lastFullScreenAdAt: Date? {
+        [AdUnit.opening, .rewarded].map { date(forKey: "ad.shown.\($0)") }.max()
+    }
+
     public func nativeAdView(placement: String) -> AnyView {
         if requestedPlacements.insert(placement).inserted, manager != nil {
             Task { self.loadNativeAd(for: placement) }

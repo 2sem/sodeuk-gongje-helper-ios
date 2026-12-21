@@ -42,6 +42,9 @@ public final class AppViewModel {
     private var reminderTask: Task<Void, Never>?
     private static let onboardingKey = "hasCompletedOnboarding"
     private static let remindersKey = "yearEndRemindersEnabled"
+    private static let launchesKey = "review.launches"
+    private static let valueMomentsKey = "review.valueMoments"
+    private static let promptedVersionKey = "review.promptedVersion"
 
     public init(
         taxYear: Int,
@@ -74,6 +77,7 @@ public final class AppViewModel {
         self.hasCompletedOnboarding = defaults.bool(forKey: Self.onboardingKey) || !profile.isEmpty
         self.tips = generateTips.execute(profile: profile, rules: rules)
         self.plan = estimatePlan.execute(profile: profile, rules: rules)
+        defaults.set(defaults.integer(forKey: Self.launchesKey) + 1, forKey: Self.launchesKey)
         // A new tax year has no reminders scheduled yet.
         if remindersEnabled { rescheduleReminders() }
     }
@@ -143,6 +147,25 @@ public final class AppViewModel {
             guard !Task.isCancelled else { return }
             await reminderScheduler.replace(with: reminders)
         }
+    }
+
+    /// 계산 내역을 보거나 금액을 저장한 순간을 세요. 평가를 요청할 때면 true를 돌려주고, 이 버전에선 다시 묻지 않아요.
+    public func recordValueMoment(
+        lastFullScreenAdAt: Date?,
+        version: String = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""
+    ) -> Bool {
+        guard hasCompletedOnboarding, profile.salary > 0 else { return false }
+        let moments = defaults.integer(forKey: Self.valueMomentsKey) + 1
+        defaults.set(moments, forKey: Self.valueMomentsKey)
+        let policy = ReviewPromptPolicy(
+            valueMoments: moments,
+            launches: defaults.integer(forKey: Self.launchesKey),
+            lastPromptedVersion: defaults.string(forKey: Self.promptedVersionKey),
+            lastFullScreenAdAt: lastFullScreenAdAt
+        )
+        guard policy.shouldRequest(version: version, refund: result.refund, now: now()) else { return false }
+        defaults.set(version, forKey: Self.promptedVersionKey)
+        return true
     }
 
     public func applySocialInsuranceEstimate() {

@@ -1,9 +1,12 @@
 import Charts
 import Domain
+import StoreKit
 import SwiftUI
 
 struct GuideDetailView: View {
     @Environment(AppViewModel.self) private var model
+    @Environment(\.ads) private var ads
+    @Environment(\.requestReview) private var requestReview
     let kind: SpendingGuide.Kind
     @State private var spend: Double = 0
     @State private var didAppear = false
@@ -125,6 +128,7 @@ struct GuideDetailView: View {
                     var profile = model.profile
                     useCase.apply(kind, amount: amount, to: &profile, rules: model.rules)
                     model.profile = profile
+                    if model.recordValueMoment(lastFullScreenAdAt: ads.lastFullScreenAdAt) { requestReview() }
                 } label: {
                     Label("이 금액을 내 정보로 저장", systemImage: "square.and.arrow.down")
                 }

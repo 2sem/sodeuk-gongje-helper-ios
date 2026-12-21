@@ -1,8 +1,11 @@
 import Domain
+import StoreKit
 import SwiftUI
 
 struct ResultDetailView: View {
     @Environment(AppViewModel.self) private var model
+    @Environment(\.ads) private var ads
+    @Environment(\.requestReview) private var requestReview
 
     var body: some View {
         let r = model.result
@@ -63,6 +66,12 @@ struct ResultDetailView: View {
         }
         .navigationTitle("계산 내역")
         .navigationBarTitleDisplayMode(.inline)
+        .task {
+            // Counts only when the user stays to read the breakdown.
+            try? await Task.sleep(for: .seconds(2))
+            guard !Task.isCancelled else { return }
+            if model.recordValueMoment(lastFullScreenAdAt: ads.lastFullScreenAdAt) { requestReview() }
+        }
     }
 }
 
