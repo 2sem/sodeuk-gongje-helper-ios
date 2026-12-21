@@ -1,6 +1,7 @@
 import Ads
 import Data
 import Domain
+import FirebaseAnalytics
 import FirebaseCore
 import FirebaseCrashlytics
 import Presentation
@@ -29,7 +30,12 @@ struct TaxGongjeHelperApp: App {
         FirebaseApp.configure()
         #if DEBUG
         Crashlytics.crashlytics().setCrashlyticsCollectionEnabled(false)
+        let collectsAnalytics = false
+        #else
+        let collectsAnalytics = true
         #endif
+        // The setting persists on device, so Release re-enables it after a Debug build was installed.
+        Analytics.setAnalyticsCollectionEnabled(collectsAnalytics)
     }
 
     var body: some Scene {
