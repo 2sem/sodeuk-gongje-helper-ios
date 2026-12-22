@@ -5,7 +5,7 @@ let deploymentTargets: DeploymentTargets = .iOS("17.0")
 
 let baseSettings: SettingsDictionary = [
     "SWIFT_VERSION": "5.0",
-    "MARKETING_VERSION": "1.0.0",
+    "MARKETING_VERSION": "1.0.1",
     "CURRENT_PROJECT_VERSION": "1",
 ]
 
